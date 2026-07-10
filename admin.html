@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理画面｜もみほぐし KOO</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --orange:#e07030;--orange-lt:#f0a060;--orange-pale:#fff7f0;
+      --cream:#fffaf5;--brown:#6a3010;--mid:#9a5020;--text:#3a2010;
+      --green:#4caf50;--red:#e05050;--blue:#4070d0;--gray:#8a8a8a;
+    }
+    body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:#f4f0ea;color:var(--text);min-height:100vh;}
+
+    /* ── LOGIN ── */
+    #login-screen{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#1e0c04,#3a1808);
+    }
+    .login-box{
+      background:#fff;border-radius:20px;padding:40px 32px;width:360px;max-width:90vw;
+      box-shadow:0 12px 40px rgba(0,0,0,.3);text-align:center;
+    }
+    .login-box img{height:60px;margin-bottom:20px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.15));}
+    .login-box h2{font-size:1.1rem;color:var(--brown);margin-bottom:24px;}
+    .login-box input{
+      width:100%;padding:12px 14px;border:1.5px solid #e0c8b0;border-radius:10px;
+      font-size:.95rem;margin-bottom:12px;font-family:inherit;
+    }
+    .login-box input:focus{outline:none;border-color:var(--orange);}
+    .login-btn{
+      width:100%;padding:13px;background:var(--orange);color:#fff;border:none;
+      border-radius:40px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;
+    }
+    .login-btn:hover{background:#c85818;}
+    .login-err{color:var(--red);font-size:.85rem;margin-top:8px;display:none;}
+
+    /* ── APP SHELL ── */
+    #app{display:none;flex-direction:column;min-height:100vh;}
+    .app-header{
+      background:linear-gradient(135deg,#1e0c04,#3a1808);
+      padding:12px 20px;display:flex;align-items:center;gap:14px;
+    }
+    .app-header img{height:44px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.4));}
+    .app-header span{color:rgba(255,255,255,.7);font-size:.82rem;margin-left:4px;}
+    .app-header .logout-btn{
+      margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);
+      padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.82rem;font-family:inherit;
+    }
+    .app-header .logout-btn:hover{background:rgba(255,255,255,.2);}
+
+    .app-nav{
+      background:#fff;border-bottom:1px solid #e8d8c0;display:flex;
+      overflow-x:auto;padding:0 4px;
+    }
+    .app-nav button{
+      padding:12px 18px;background:none;border:none;cursor:pointer;
+      font-size:.88rem;font-weight:600;color:var(--gray);white-space:nowrap;
+      border-bottom:3px solid transparent;font-family:inherit;
+    }
+    .app-nav button.active{color:var(--orange);border-bottom-color:var(--orange);}
+    .app-nav button:hover{color:var(--orange);}
+
+    .app-body{flex:1;padding:20px 16px 60px;max-width:960px;margin:0 auto;width:100%;}
+
+    /* ── CARDS ── */
+    .card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 16px rgba(200,88,24,.1);margin-bottom:20px;}
+    .card-title{font-size:1.05rem;font-weight:700;color:var(--brown);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--orange-pale);}
+
+    /* ── TODAY SUMMARY ── */
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+    .stat-box{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 2px 12px rgba(200,88,24,.08);}
+    .stat-box .num{font-size:2rem;font-weight:900;color:var(--orange);}
+    .stat-box .lbl{font-size:.78rem;color:var(--gray);margin-top:4px;}
+
+    /* ── BOOKING LIST ── */
+    .booking-item{
+      border:1.5px solid #f0d8c0;border-radius:12px;padding:14px 16px;margin-bottom:10px;
+      display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;
+    }
+    .booking-item.status-done{border-color:#c8e6c9;background:#f9fff9;}
+    .booking-item.status-cancelled{border-color:#e0e0e0;background:#f9f9f9;opacity:.65;}
+    .booking-time{font-size:1.1rem;font-weight:700;color:var(--orange);white-space:nowrap;}
+    .booking-info{flex:1;min-width:160px;}
+    .booking-info .name{font-size:1rem;font-weight:700;color:var(--text);}
+    .booking-info .detail{font-size:.82rem;color:var(--gray);margin-top:2px;}
+    .booking-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn-status{
+      padding:5px 12px;border-radius:8px;border:none;cursor:pointer;font-size:.78rem;
+      font-weight:600;font-family:inherit;
+    }
+    .btn-done{background:#e8f5e9;color:#2e7d32;}
+    .btn-done:hover{background:#c8e6c9;}
+    .btn-cancel{background:#fce4ec;color:#c62828;}
+    .btn-cancel:hover{background:#f8bbd0;}
+    .btn-restore{background:#e8eaf6;color:#3949ab;}
+    .btn-restore:hover{background:#c5cae9;}
+
+    .status-badge{
+      display:inline-block;padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700;
+    }
+    .sb-booked{background:#fff3e0;color:#e65100;}
+    .sb-done{background:#e8f5e9;color:#2e7d32;}
+    .sb-cancelled{background:#f5f5f5;color:#999;}
+
+    /* ── MONTH CALENDAR ── */
+    .month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    .month-nav button{
+      background:none;border:1.5px solid #e0c8a8;border-radius:8px;
+      padding:7px 16px;cursor:pointer;color:var(--brown);font-family:inherit;font-size:.9rem;
+    }
+    .month-nav button:hover{background:var(--orange-pale);}
+    .month-label{font-size:1.1rem;font-weight:700;color:var(--brown);}
+    .month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+    .month-header{
+      text-align:center;font-size:.75rem;font-weight:700;
+      color:var(--gray);padding:6px 0;
+    }
+    .month-header.sun-h{color:#e05050;}
+    .month-header.sat-h{color:#4070d0;}
+    .month-day{
+      border:1.5px solid transparent;border-radius:10px;padding:6px 4px 8px;
+      min-height:64px;cursor:pointer;transition:all .15s;
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+    }
+    .month-day:not(.empty):hover{
+      border-color:var(--orange-lt);background:var(--orange-pale);
+    }
+    .month-day.today-day{border-color:var(--orange)!important;background:var(--orange-pale);}
+    .month-day.selected-day{border-color:var(--orange)!important;background:#ffe8d6;}
+    .month-day.closed-day{background:#f8f6f4;cursor:pointer;}
+    .month-day.empty{cursor:default;}
+    .day-num{
+      font-size:.9rem;font-weight:700;line-height:1;
+    }
+    .month-day.sun-day .day-num{color:#e05050;}
+    .month-day.sat-day .day-num{color:#4070d0;}
+    .month-day.closed-day .day-num{color:#ccc;}
+    .closed-label{font-size:.58rem;color:#ccc;}
+    .booking-dot{
+      font-size:.65rem;font-weight:700;padding:1px 5px;border-radius:10px;line-height:1.4;
+    }
+    .booking-dot.orange{background:#fff3e0;color:#e65100;}
+    .booking-dot.green{background:#e8f5e9;color:#2e7d32;}
+    /* ── TIME SLOT GRID (admin day detail) ── */
+    .tslot-section{margin-bottom:20px;}
+    .tslot-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+    .tslot-legend span{display:flex;align-items:center;gap:5px;font-size:.75rem;color:#666;}
+    .tslot-swatch{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+    .tslot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+    @media(max-width:480px){.tslot-grid{grid-template-columns:repeat(3,1fr);}}
+    .tslot{
+      border-radius:8px;padding:7px 4px;text-align:center;font-size:.78rem;font-weight:600;
+      line-height:1.4;border:1.5px solid transparent;
+    }
+    .tslot-open{background:#e8f5e9;border-color:#81c784;color:#2e7d32;}
+    .tslot-booked{background:#fff3e0;border-color:#ffb74d;color:#e65100;}
+    .tslot-done{background:#e3f2fd;border-color:#64b5f6;color:#1565c0;}
+    .tslot-cancelled{background:#f5f5f5;border-color:#e0e0e0;color:#bbb;}
+    .tslot .tname{font-size:.68rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;}
+    .tslot-add-open{background:#e8f5e9;border-color:#81c784;color:#2e7d32;cursor:pointer;}
+    .tslot-add-open:hover{background:#c8e6c9;}
+    .tslot-add-selected{background:var(--orange)!important;border-color:#e65100!important;color:#fff!important;cursor:pointer;}
+
+    /* add form customer picker */
+    .add-step-title{font-size:.82rem;font-weight:700;color:var(--mid);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px dashed #e8d5c0;}
+    .cust-picker{border:1.5px solid #e8d5c0;border-radius:10px;overflow:hidden;max-height:200px;overflow-y:auto;margin-bottom:4px;}
+    .cust-pick-item{padding:9px 14px;cursor:pointer;font-size:.85rem;border-bottom:1px solid #f5ede4;}
+    .cust-pick-item:last-child{border-bottom:none;}
+    .cust-pick-item:hover,.cust-pick-item.cpselected{background:var(--orange-pale);}
+    .cust-pick-name{font-weight:600;color:var(--text);}
+    .cust-pick-sub{font-size:.75rem;color:var(--gray);margin-top:2px;}
+
+    /* day detail panel */
+    .day-detail-header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+      padding-bottom:10px;border-bottom:2px solid var(--orange-pale);
+    }
+    .day-detail-header h3{font-size:1rem;font-weight:700;color:var(--brown);}
+    .close-detail{
+      background:none;border:1px solid #e0c8b0;border-radius:8px;
+      padding:4px 10px;cursor:pointer;font-size:.78rem;color:var(--gray);font-family:inherit;
+    }
+    .close-detail:hover{background:#f5e8da;}
+
+    /* ── CUSTOMER LIST ── */
+    .customer-item{
+      border:1.5px solid #f0d8c0;border-radius:12px;padding:14px 16px;margin-bottom:10px;
+      cursor:pointer;transition:border-color .15s;
+    }
+    .customer-item:hover{border-color:var(--orange);background:var(--orange-pale);}
+    .customer-name{font-size:1rem;font-weight:700;color:var(--text);}
+    .customer-sub{font-size:.82rem;color:var(--gray);margin-top:3px;}
+    .customer-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #f0d8c0;}
+    .customer-detail.open{display:block;}
+    .visit-row{font-size:.82rem;padding:5px 0;border-bottom:1px solid #f5e8da;color:var(--mid);}
+    .visit-row:last-child{border-bottom:none;}
+
+    /* ── ADD BOOKING FORM ── */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    @media(max-width:500px){.form-row{grid-template-columns:1fr;}}
+    .form-group{margin-bottom:14px;}
+    .form-group label{display:block;font-size:.82rem;font-weight:700;color:var(--brown);margin-bottom:5px;}
+    .form-group input,.form-group select,.form-group textarea{
+      width:100%;padding:10px 12px;border:1.5px solid #e0c8b0;border-radius:8px;
+      font-size:.88rem;font-family:inherit;background:#fffaf5;color:var(--text);
+    }
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:var(--orange);}
+    .form-group textarea{height:60px;resize:vertical;}
+    .btn-add{
+      padding:11px 24px;background:var(--orange);color:#fff;border:none;
+      border-radius:40px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;
+    }
+    .btn-add:hover{background:#c85818;}
+
+    /* ── SEARCH ── */
+    .search-wrap{position:relative;margin-bottom:14px;}
+    .search-wrap input{
+      width:100%;padding:10px 14px 10px 38px;border:1.5px solid #e0c8b0;border-radius:10px;
+      font-size:.9rem;font-family:inherit;background:var(--orange-pale);
+    }
+    .search-wrap::before{
+      content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.85rem;
+    }
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+    .filter-btn{
+      padding:5px 12px;border-radius:20px;border:1.5px solid #e0c8b0;
+      background:#fff;font-size:.78rem;cursor:pointer;font-family:inherit;
+    }
+    .filter-btn.active{background:var(--orange);color:#fff;border-color:var(--orange);}
+
+    /* ── SETTINGS ── */
+    .settings-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0d8c0;}
+    .settings-item:last-child{border-bottom:none;}
+    .settings-label{font-size:.9rem;font-weight:600;color:var(--text);}
+    .settings-desc{font-size:.78rem;color:var(--gray);margin-top:2px;}
+    .settings-input{
+      padding:7px 10px;border:1.5px solid #e0c8b0;border-radius:8px;font-size:.88rem;
+      font-family:inherit;width:160px;text-align:center;
+    }
+    .settings-save{
+      width:100%;margin-top:20px;padding:12px;background:var(--orange);color:#fff;border:none;
+      border-radius:40px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem;
+    }
+
+    /* mobile */
+    @media(max-width:500px){
+      .stats-row{grid-template-columns:repeat(3,1fr);}
+      .month-day{min-height:50px;padding:4px 2px 5px;}
+      .day-num{font-size:.8rem;}
+      .booking-dot{font-size:.58rem;padding:1px 3px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-box">
+    <img src="看板透過.png" alt="KOO">
+    <h2>管理者ログイン</h2>
+    <input type="password" id="pw-input" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ログイン</button>
+    <p class="login-err" id="login-err">パスワードが違います</p>
+    <p style="margin-top:16px;font-size:.72rem;color:#bbb;">初期パスワード: koo2024<br>設定画面から変更できます</p>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <div class="app-header">
+    <img src="看板透過.png" alt="KOO">
+    <span>管理画面</span>
+    <button class="logout-btn" onclick="doLogout()">ログアウト</button>
+  </div>
+  <nav class="app-nav">
+    <button class="active" onclick="showTab('today')">📋 今日</button>
+    <button onclick="showTab('calendar')">📅 カレンダー</button>
+    <button onclick="showTab('add')">➕ 予約追加</button>
+    <button onclick="showTab('customers')">👥 顧客</button>
+    <button onclick="showTab('settings')">⚙️ 設定</button>
+  </nav>
+  <div class="app-body" id="app-body"></div>
+</div>
+
+<script>
+// ────── CONFIG ──────
+const DEFAULT_PW = 'koo2024';
+const SHOP = {
+  openHour:10, closeHour:18, closedDays:[1,5], slotInterval:15,
+  lineUrl:'https://lin.ee/XXXXXXXX',
+  gasUrl:''
+};
+const COURSES = [
+  {min:15,yen:'1,000'},{min:30,yen:'2,000'},{min:45,yen:'3,000'},{min:60,yen:'4,000'},
+  {min:75,yen:'5,000'},{min:90,yen:'6,000'},{min:105,yen:'7,000'},{min:120,yen:'8,000'}
+];
+const DAYS_JA = ['日','月','火','水','木','金','土'];
+
+// ────── AUTH ──────
+function doLogin() {
+  const pw = document.getElementById('pw-input').value;
+  const stored = localStorage.getItem('koo_admin_pw') || DEFAULT_PW;
+  if (pw === stored) {
+    sessionStorage.setItem('koo_admin', '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    showTab('today');
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+function doLogout() {
+  sessionStorage.removeItem('koo_admin');
+  location.reload();
+}
+if (sessionStorage.getItem('koo_admin')) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+}
+
+// ────── DATA ──────
+function getBookings() { try { return JSON.parse(localStorage.getItem('koo_bookings')||'[]'); } catch{return[];} }
+function saveBookings(arr) { localStorage.setItem('koo_bookings', JSON.stringify(arr)); }
+function getCustomers() {
+  const bs = getBookings().filter(b => b.status !== 'cancelled');
+  const byPhone = {};
+  bs.forEach(b => {
+    if (!byPhone[b.phone]) byPhone[b.phone] = {name:b.name,phone:b.phone,email:b.email||'',note:b.note||'',visits:[]};
+    byPhone[b.phone].visits.push(b);
+    if (!byPhone[b.phone].email && b.email) byPhone[b.phone].email = b.email;
+  });
+  // 同じ名前が複数の電話番号で登録されている場合は最初のものにまとめる
+  const byName = {};
+  Object.values(byPhone).forEach(c => {
+    const key = c.name.trim();
+    if (!byName[key]) { byName[key] = c; }
+    else {
+      byName[key].visits = byName[key].visits.concat(c.visits);
+      if (!byName[key].email && c.email) byName[key].email = c.email;
+    }
+  });
+  return Object.values(byName).sort((a,b) => b.visits.length - a.visits.length);
+}
+function updateStatus(id, status) {
+  const arr = getBookings();
+  const idx = arr.findIndex(b => b.id === id);
+  if (idx !== -1) { arr[idx].status = status; saveBookings(arr); }
+}
+
+// ────── UTILS ──────
+function pad(n){return String(n).padStart(2,'0');}
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function toMinutes(t){const[h,m]=t.split(':').map(Number);return h*60+m;}
+function fromMinutes(m){return `${pad(Math.floor(m/60))}:${pad(m%60)}`;}
+function genId(){return 'KOO-'+Date.now().toString(36).toUpperCase();}
+function fmtDate(s){
+  const d=new Date(s+'T00:00:00');
+  return `${d.getMonth()+1}/${d.getDate()}(${DAYS_JA[d.getDay()]})`;
+}
+function statusBadge(s){
+  const map={booked:'予約済',done:'来店済',cancelled:'キャンセル'};
+  const cls={booked:'sb-booked',done:'sb-done',cancelled:'sb-cancelled'};
+  return `<span class="status-badge ${cls[s]||''}">${map[s]||s}</span>`;
+}
+
+// ────── TABS ──────
+function showTab(tab) {
+  document.querySelectorAll('.app-nav button').forEach(b => b.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+  const body = document.getElementById('app-body');
+
+  if (tab==='today') {
+    document.querySelectorAll('.app-nav button')[0].classList.add('active');
+    renderToday(body);
+  } else if (tab==='calendar') {
+    document.querySelectorAll('.app-nav button')[1].classList.add('active');
+    renderCalendar(body);
+  } else if (tab==='add') {
+    document.querySelectorAll('.app-nav button')[2].classList.add('active');
+    renderAddForm(body);
+  } else if (tab==='customers') {
+    document.querySelectorAll('.app-nav button')[3].classList.add('active');
+    renderCustomers(body);
+  } else if (tab==='settings') {
+    document.querySelectorAll('.app-nav button')[4].classList.add('active');
+    renderSettings(body);
+  }
+}
+
+// ────── TODAY ──────
+function renderToday(body) {
+  const today = todayStr();
+  const all = getBookings();
+  const todayBs = all.filter(b => b.date === today).sort((a,b) => a.startTime.localeCompare(b.startTime));
+  const booked = todayBs.filter(b=>b.status==='booked').length;
+  const done = todayBs.filter(b=>b.status==='done').length;
+  const cancelled = todayBs.filter(b=>b.status==='cancelled').length;
+  const d = new Date(today+'T00:00:00');
+
+  body.innerHTML = `
+    <div class="stats-row">
+      <div class="stat-box"><div class="num">${booked}</div><div class="lbl">予約済</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--green)">${done}</div><div class="lbl">来店済</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--gray)">${cancelled}</div><div class="lbl">キャンセル</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">本日の予約 — ${d.getMonth()+1}月${d.getDate()}日（${DAYS_JA[d.getDay()]}）</div>
+      ${todayBs.length === 0
+        ? '<p style="text-align:center;color:#bbb;padding:20px;">本日の予約はありません</p>'
+        : todayBs.map(b => bookingItemHtml(b,'today')).join('')
+      }
+    </div>
+  `;
+}
+
+// ────── CALENDAR ──────
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelectedDate = null;
+
+function renderCalendar(body) {
+  body.innerHTML = `
+    <div class="card" id="cal-card">
+      <div class="month-nav">
+        <button onclick="calPrev()">◀ 前月</button>
+        <span class="month-label" id="month-label"></span>
+        <button onclick="calNext()">次月 ▶</button>
+      </div>
+      <div id="month-grid-wrap"></div>
+    </div>
+    <div class="card" id="day-detail" style="display:none;"></div>
+  `;
+  renderMonthGrid();
+}
+
+function calPrev() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  calSelectedDate = null;
+  renderMonthGrid();
+}
+function calNext() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  calSelectedDate = null;
+  renderMonthGrid();
+}
+
+function renderMonthGrid() {
+  const y = calYear, m = calMonth;
+  document.getElementById('month-label').textContent = `${y}年${m+1}月`;
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const allBookings = getBookings();
+
+  const hNames = ['日','月','火','水','木','金','土'];
+  const hClass = ['sun-h','','','','','','sat-h'];
+  let html = '<div class="month-grid">';
+  hNames.forEach((h,i) => { html += `<div class="month-header ${hClass[i]}">${h}</div>`; });
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="month-day empty"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${y}-${pad(m+1)}-${pad(d)}`;
+    const dObj = new Date(ds+'T00:00:00');
+    const dow = dObj.getDay();
+    const isToday = dObj.getTime() === today.getTime();
+    const isClosed = SHOP.closedDays.includes(dow);
+    const isSelected = ds === calSelectedDate;
+    const dayBs = allBookings.filter(b => b.date === ds);
+    const bookedCnt = dayBs.filter(b => b.status === 'booked').length;
+    const doneCnt   = dayBs.filter(b => b.status === 'done').length;
+
+    const cls = ['month-day',
+      dow===0?'sun-day':dow===6?'sat-day':'',
+      isToday?'today-day':'',
+      isClosed?'closed-day':'',
+      isSelected?'selected-day':''
+    ].filter(Boolean).join(' ');
+
+    html += `<div class="${cls}" onclick="selectDay('${ds}')" style="${isClosed?'cursor:pointer;':''}" >
+      <span class="day-num">${d}</span>
+      ${isClosed ? '<span class="closed-label">定休</span>' : ''}
+      ${bookedCnt > 0 ? `<span class="booking-dot orange">${bookedCnt}件</span>` : ''}
+      ${doneCnt > 0   ? `<span class="booking-dot green">${doneCnt}来</span>` : ''}
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('month-grid-wrap').innerHTML = html;
+
+  if (calSelectedDate) renderDayDetail(calSelectedDate);
+}
+
+function selectDay(ds) {
+  calSelectedDate = ds;
+  renderMonthGrid();
+  const el = document.getElementById('day-detail');
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function renderDayDetail(ds) {
+  const el = document.getElementById('day-detail');
+  const d = new Date(ds+'T00:00:00');
+  const dayBs = getBookings().filter(b => b.date === ds)
+    .sort((a,b) => a.startTime.localeCompare(b.startTime));
+
+  el.style.display = 'block';
+  const title = `${d.getMonth()+1}月${d.getDate()}日（${DAYS_JA[d.getDay()]}）`;
+  el.innerHTML = `
+    <div class="day-detail-header">
+      <h3>📋 ${title}</h3>
+      <button class="close-detail" onclick="calSelectedDate=null;document.getElementById('day-detail').style.display='none';renderMonthGrid()">閉じる ✕</button>
+    </div>
+    ${buildTimeSlotGrid(ds, dayBs)}
+    <div style="margin-top:18px;">
+      ${dayBs.length === 0
+        ? '<p style="text-align:center;color:#bbb;padding:12px;">この日の予約はありません</p>'
+        : dayBs.map(b => bookingItemHtml(b, 'cal')).join('')
+      }
+    </div>
+  `;
+}
+
+function buildTimeSlotGrid(ds, dayBs) {
+  const slots = [];
+  for (let t = SHOP.openHour*60; t < SHOP.closeHour*60; t += 30) {
+    const tStr = fromMinutes(t);
+    const tEnd = t + 30;
+    // どの予約がこのスロットをカバーしているか
+    const booking = dayBs.find(b => {
+      const bs = toMinutes(b.startTime), be = bs + b.duration;
+      return t >= bs && t < be;
+    });
+    slots.push({ time: tStr, booking });
+  }
+
+  const openCnt   = slots.filter(s => !s.booking).length;
+  const bookedCnt = slots.filter(s => s.booking && s.booking.status==='booked').length;
+  const doneCnt   = slots.filter(s => s.booking && s.booking.status==='done').length;
+
+  const grid = slots.map(s => {
+    if (!s.booking) {
+      return `<div class="tslot tslot-open">${s.time}<br><span class="tname">○ 空き</span></div>`;
+    }
+    const b = s.booking;
+    const shortName = b.name.length > 4 ? b.name.slice(0,4)+'…' : b.name;
+    if (b.status === 'booked') {
+      return `<div class="tslot tslot-booked">${s.time}<br><span class="tname">${shortName}</span></div>`;
+    } else if (b.status === 'done') {
+      return `<div class="tslot tslot-done">${s.time}<br><span class="tname">済 ${shortName}</span></div>`;
+    } else {
+      return `<div class="tslot tslot-cancelled">${s.time}<br><span class="tname">取消</span></div>`;
+    }
+  }).join('');
+
+  return `
+    <div class="tslot-section">
+      <div class="tslot-legend">
+        <span><span class="tslot-swatch" style="background:#e8f5e9;border:1px solid #81c784;"></span>空き（${openCnt}枠）</span>
+        <span><span class="tslot-swatch" style="background:#fff3e0;border:1px solid #ffb74d;"></span>予約済（${bookedCnt}枠）</span>
+        <span><span class="tslot-swatch" style="background:#e3f2fd;border:1px solid #64b5f6;"></span>来店済（${doneCnt}枠）</span>
+      </div>
+      <div class="tslot-grid">${grid}</div>
+    </div>`;
+}
+
+function bookingItemHtml(b, ctx) {
+  const endMin = toMinutes(b.startTime) + b.duration;
+  const refresh = ctx==='cal'
+    ? `renderDayDetail('${b.date}');renderMonthGrid()`
+    : `renderToday(document.getElementById('app-body'))`;
+  return `
+    <div class="booking-item status-${b.status}">
+      <div class="booking-time">${b.startTime}<br><span style="font-size:.78rem;color:var(--gray)">〜${fromMinutes(endMin)}</span></div>
+      <div class="booking-info">
+        <div class="name">${b.name} 様 ${statusBadge(b.status)}</div>
+        <div class="detail">${b.course} ／ ${b.price}円 ／ 📞 ${b.phone}</div>
+        ${b.note ? `<div class="detail">💬 ${b.note}</div>` : ''}
+      </div>
+      <div class="booking-actions">
+        ${b.status==='booked' ? `
+          <button class="btn-status btn-done" onclick="updateStatus('${b.id}','done');${refresh}">来店済</button>
+          <button class="btn-status btn-cancel" onclick="if(confirm('キャンセルしますか？')){updateStatus('${b.id}','cancelled');${refresh}}">取消</button>
+        ` : ''}
+        ${b.status==='done' ? `
+          <button class="btn-status btn-restore" onclick="updateStatus('${b.id}','booked');${refresh}">戻す</button>
+        ` : ''}
+        ${b.status==='cancelled' ? `
+          <button class="btn-status btn-restore" onclick="updateStatus('${b.id}','booked');${refresh}">復元</button>
+        ` : ''}
+      </div>
+    </div>`;
+}
+
+// ────── ADD BOOKING ──────
+let addSelectedTime = '';
+let addCustSearch = '';
+
+function renderAddForm(body) {
+  const courseOptions = COURSES.map(c => `<option value="${c.min}">${c.min}分（${c.yen}円）</option>`).join('');
+  const today = todayStr();
+  addSelectedTime = '';
+  addCustSearch = '';
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-title">予約を手動で追加</div>
+
+      <div class="add-step-title">① お客様を選ぶ</div>
+      <input type="text" id="a-cust-search" placeholder="既存のお客様を名前・電話番号で検索…"
+        oninput="addCustSearch=this.value;renderAddCustList()"
+        style="width:100%;box-sizing:border-box;margin-bottom:8px;">
+      <div id="a-cust-list"></div>
+      <div style="text-align:right;margin-bottom:10px;">
+        <button onclick="clearAddCust()" style="font-size:.78rem;background:none;border:none;color:var(--mid);cursor:pointer;text-decoration:underline;">新規のお客様として入力する</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>お名前 *</label>
+          <input type="text" id="a-name" placeholder="高坂 花子">
+        </div>
+        <div class="form-group">
+          <label>電話番号 *</label>
+          <input type="tel" id="a-phone" placeholder="090-1234-5678">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>メールアドレス</label>
+        <input type="email" id="a-email" placeholder="例: koo@example.com">
+      </div>
+
+      <div class="add-step-title">② 日付とコースを選ぶ</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>日付 *</label>
+          <input type="date" id="a-date" value="${today}" onchange="renderAddTimeSlots()">
+        </div>
+        <div class="form-group">
+          <label>コース *</label>
+          <select id="a-course" onchange="renderAddTimeSlots()">${courseOptions}</select>
+        </div>
+      </div>
+
+      <div class="add-step-title">③ 時間帯を選ぶ</div>
+      <div id="a-timeslots">
+        <p style="color:#bbb;font-size:.85rem;margin:0;">↑ 日付とコースを選ぶと時間帯が表示されます</p>
+      </div>
+
+      <div class="add-step-title">④ その他</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ステータス</label>
+          <select id="a-status">
+            <option value="booked">予約済</option>
+            <option value="done">来店済</option>
+            <option value="cancelled">キャンセル</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>メモ</label>
+          <input type="text" id="a-note" placeholder="施術の好み・注意点など">
+        </div>
+      </div>
+      <button class="btn-add" onclick="addBooking()">予約を追加する</button>
+      <p id="add-msg" style="margin-top:12px;font-size:.85rem;color:var(--green);display:none;">✅ 予約を追加しました</p>
+    </div>`;
+  renderAddCustList();
+  renderAddTimeSlots();
+}
+
+function renderAddCustList() {
+  const container = document.getElementById('a-cust-list');
+  if (!container) return;
+  const customers = getCustomers();
+  const q = addCustSearch.toLowerCase().trim();
+  const filtered = q ? customers.filter(c => c.name.includes(q) || c.phone.includes(q)) : customers;
+  if (filtered.length === 0) { container.innerHTML = ''; return; }
+  const selName = document.getElementById('a-name')?.value.trim() || '';
+  const rows = filtered.slice(0, 12).map(c => {
+    const last = [...c.visits].sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const isSel = c.name === selName;
+    const nameEsc = c.name.replace(/'/g,'&#39;');
+    const phoneEsc = c.phone.replace(/'/g,'&#39;');
+    const emailEsc = (c.email||'').replace(/'/g,'&#39;');
+    return `<div class="cust-pick-item${isSel?' cpselected':''}" onclick="selectAddCust('${nameEsc}','${phoneEsc}','${emailEsc}')">
+      <div class="cust-pick-name">${c.name} 様${isSel ? ' ✓' : ''}</div>
+      <div class="cust-pick-sub">📞 ${c.phone}　来店${c.visits.length}回　最終：${last?fmtDate(last.date):'-'}</div>
+    </div>`;
+  }).join('');
+  const more = filtered.length > 12 ? `<div style="padding:7px 14px;font-size:.75rem;color:#bbb;">他 ${filtered.length-12} 名…（絞り込んでください）</div>` : '';
+  container.innerHTML = `<div class="cust-picker">${rows}${more}</div>`;
+}
+
+function selectAddCust(name, phone, email) {
+  document.getElementById('a-name').value = name;
+  document.getElementById('a-phone').value = phone;
+  if (document.getElementById('a-email')) document.getElementById('a-email').value = email || '';
+  renderAddCustList();
+}
+
+function clearAddCust() {
+  document.getElementById('a-cust-search').value = '';
+  document.getElementById('a-name').value = '';
+  document.getElementById('a-phone').value = '';
+  if (document.getElementById('a-email')) document.getElementById('a-email').value = '';
+  addCustSearch = '';
+  renderAddCustList();
+}
+
+function renderAddTimeSlots() {
+  const container = document.getElementById('a-timeslots');
+  if (!container) return;
+  const ds = document.getElementById('a-date')?.value;
+  const duration = parseInt(document.getElementById('a-course')?.value || 0);
+  if (!ds || !duration) return;
+  addSelectedTime = '';
+  const bookings = getBookings().filter(b => b.date === ds && b.status !== 'cancelled');
+  const slots = [];
+  for (let t = SHOP.openHour*60; t + duration <= SHOP.closeHour*60; t += 30) {
+    const conflict = bookings.find(b => t < toMinutes(b.endTime) && (t+duration) > toMinutes(b.startTime));
+    slots.push({ time: fromMinutes(t), available: !conflict, booking: conflict||null });
+  }
+  if (slots.length === 0) {
+    container.innerHTML = '<p style="color:#bbb;font-size:.85rem;margin:0;">この日は空き時間がありません</p>';
+    return;
+  }
+  const openCnt = slots.filter(s=>s.available).length;
+  const grid = slots.map(s => {
+    if (!s.available) {
+      const nm = (s.booking?.name||'').slice(0,4);
+      return `<div class="tslot tslot-booked">${s.time}<br><span class="tname">${nm}</span></div>`;
+    }
+    const tid = 'as'+s.time.replace(':','');
+    return `<div class="tslot tslot-add-open" id="${tid}" onclick="selectAddSlot('${s.time}')">${s.time}<br><span class="tname">○ 空き</span></div>`;
+  }).join('');
+  container.innerHTML = `
+    <div class="tslot-legend">
+      <span><span class="tslot-swatch" style="background:#e8f5e9;border:1px solid #81c784;"></span>空き（${openCnt}枠）</span>
+      <span><span class="tslot-swatch" style="background:var(--orange);border:1px solid #e65100;"></span>選択中</span>
+      <span><span class="tslot-swatch" style="background:#fff3e0;border:1px solid #ffb74d;"></span>予約済</span>
+    </div>
+    <div class="tslot-grid">${grid}</div>
+    <p id="a-time-label" style="margin-top:10px;font-size:.85rem;color:var(--mid);">時間帯をタップして選んでください</p>`;
+}
+
+function selectAddSlot(time) {
+  addSelectedTime = time;
+  const duration = parseInt(document.getElementById('a-course')?.value || 0);
+  document.querySelectorAll('[id^="as"]').forEach(el => {
+    const t = el.id.slice(2,4)+':'+el.id.slice(4);
+    el.className = 'tslot tslot-add-open';
+    el.innerHTML = `${t}<br><span class="tname">○ 空き</span>`;
+    el.onclick = () => selectAddSlot(t);
+  });
+  const sel = document.getElementById('as'+time.replace(':',''));
+  if (sel) {
+    sel.className = 'tslot tslot-add-selected';
+    sel.innerHTML = `${time}<br><span class="tname">選択中</span>`;
+  }
+  const endT = fromMinutes(toMinutes(time)+duration);
+  const label = document.getElementById('a-time-label');
+  if (label) label.innerHTML = `✅ <strong>${time} 〜 ${endT}</strong> を選択しました`;
+}
+
+function addBooking() {
+  const name = document.getElementById('a-name').value.trim();
+  const phone = document.getElementById('a-phone').value.trim();
+  const email = document.getElementById('a-email')?.value.trim() || '';
+  const date = document.getElementById('a-date').value;
+  const duration = parseInt(document.getElementById('a-course').value);
+  const status = document.getElementById('a-status').value;
+  const note = document.getElementById('a-note').value.trim();
+  const time = addSelectedTime;
+  if (!name||!phone||!date||!time) {
+    alert('必須項目を入力してください。\n\n・お名前\n・電話番号\n・日付\n・時間帯（③のグリッドから選択）');
+    return;
+  }
+  const course = COURSES.find(c=>c.min===duration);
+  const booking = {
+    id:genId(), date, startTime:time, endTime:fromMinutes(toMinutes(time)+duration),
+    duration, course:`${duration}分`, price:course.yen,
+    name, phone, email, note, status, createdAt:new Date().toISOString()
+  };
+  const arr = getBookings(); arr.push(booking); saveBookings(arr);
+  document.getElementById('add-msg').style.display='block';
+  setTimeout(()=>{ document.getElementById('add-msg').style.display='none'; },2500);
+  document.getElementById('a-name').value='';
+  document.getElementById('a-phone').value='';
+  if (document.getElementById('a-email')) document.getElementById('a-email').value='';
+  document.getElementById('a-note').value='';
+  addSelectedTime='';
+  renderAddTimeSlots();
+  renderAddCustList();
+}
+
+// ────── CUSTOMERS ──────
+let customerSearch = '';
+let customerFilter = 'all';
+function renderCustomers(body) {
+  const customers = getCustomers();
+  const filtered = customers.filter(c => {
+    const q = customerSearch.toLowerCase();
+    return (!q || c.name.includes(q) || c.phone.includes(q));
+  });
+
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-title">顧客一覧（${filtered.length}名）</div>
+      <div class="search-wrap" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="text" placeholder="名前・電話番号で検索…" value="${customerSearch}"
+          oninput="customerSearch=this.value;renderCustomers(document.getElementById('app-body'))"
+          style="flex:1;min-width:180px;">
+        <button onclick="exportCustomersToSheet()" style="background:var(--orange);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;">📤 スプレッドシートに保存</button>
+      </div>
+      <div id="customer-export-msg" style="margin-top:8px;font-size:.82rem;"></div>
+      ${filtered.length===0
+        ? '<p style="text-align:center;color:#bbb;padding:20px;">顧客データがありません</p>'
+        : filtered.map(c => customerItemHtml(c)).join('')
+      }
+    </div>`;
+}
+
+function customerItemHtml(c) {
+  const lastVisit = c.visits.sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const visitHistory = c.visits
+    .sort((a,b)=>b.date.localeCompare(a.date))
+    .map(v=>`<div class="visit-row">${fmtDate(v.date)} ${v.startTime} — ${v.course} ${statusBadge(v.status)}</div>`)
+    .join('');
+  const cid = 'c-'+c.phone.replace(/\D/g,'');
+  return `
+    <div class="customer-item" onclick="toggleCustomer('${cid}')">
+      <div class="customer-name">${c.name} 様</div>
+      <div class="customer-sub">📞 ${c.phone}　来店：${c.visits.length}回　最終：${fmtDate(lastVisit.date)}</div>
+      <div class="customer-detail" id="${cid}">
+        ${c.email ? `<div style="font-size:.82rem;color:var(--mid);margin-bottom:6px;">✉️ ${c.email}</div>` : ''}
+        <div style="font-size:.82rem;font-weight:700;color:var(--mid);margin-bottom:6px;">来店履歴</div>
+        ${visitHistory}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <a href="tel:${c.phone.replace(/\D/g,'')}" style="background:var(--orange);color:#fff;text-decoration:none;padding:7px 16px;border-radius:8px;font-size:.82rem;font-weight:600;">📞 電話をかける</a>
+          ${c.email ? `<a href="mailto:${c.email}" style="background:#4a90d9;color:#fff;text-decoration:none;padding:7px 16px;border-radius:8px;font-size:.82rem;font-weight:600;">✉️ メール送信</a>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleCustomer(id) {
+  const el = document.getElementById(id);
+  el?.classList.toggle('open');
+}
+
+async function exportCustomersToSheet() {
+  const gasUrl = localStorage.getItem('koo_gas_url') || '';
+  const msg = document.getElementById('customer-export-msg');
+  if (!gasUrl) {
+    msg.innerHTML = '<span style="color:#e53935;">⚠️ 設定タブでGAS URLを先に入力してください</span>';
+    return;
+  }
+  const customers = getCustomers();
+  if (customers.length === 0) {
+    msg.innerHTML = '<span style="color:#999;">顧客データがありません</span>';
+    return;
+  }
+  msg.innerHTML = '<span style="color:#999;">送信中…</span>';
+  try {
+    const rows = customers.map(c => {
+      const sorted = c.visits.sort((a,b)=>b.date.localeCompare(a.date));
+      return {
+        name:      c.name,
+        phone:     c.phone,
+        email:     c.email || '',
+        visits:    c.visits.length,
+        lastVisit: sorted[0]?.date || '',
+        firstVisit:sorted[sorted.length-1]?.date || ''
+      };
+    });
+    const res = await fetch(gasUrl, {
+      method:'POST',
+      body: JSON.stringify({ type:'customers', customers: rows })
+    });
+    const json = await res.json();
+    if (json.ok) {
+      msg.innerHTML = `<span style="color:green;">✅ ${rows.length}名をスプレッドシートに保存しました</span>`;
+    } else {
+      msg.innerHTML = `<span style="color:#e53935;">エラー: ${json.error||'不明'}</span>`;
+    }
+  } catch(e) {
+    msg.innerHTML = `<span style="color:#e53935;">通信エラー: ${e.message}</span>`;
+  }
+}
+
+// ────── SETTINGS ──────
+function renderSettings(body) {
+  const gasUrl = localStorage.getItem('koo_gas_url') || '';
+  const gcalId = localStorage.getItem('koo_gcal_id') || '';
+  const lineUrl = localStorage.getItem('koo_line_url') || '';
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-title">⚙️ 設定</div>
+
+      <div class="settings-item">
+        <div>
+          <div class="settings-label">パスワード変更</div>
+          <div class="settings-desc">管理者ログインパスワード</div>
+        </div>
+        <input class="settings-input" type="password" id="s-pw" placeholder="新しいパスワード">
+      </div>
+
+      <div class="settings-item">
+        <div>
+          <div class="settings-label">Google Apps Script URL</div>
+          <div class="settings-desc">予約データをGoogleスプレッドシートに自動保存</div>
+        </div>
+        <input class="settings-input" type="text" id="s-gas" placeholder="https://script.google.com/…" value="${gasUrl}" style="width:200px;font-size:.72rem;">
+      </div>
+
+      <div class="settings-item">
+        <div>
+          <div class="settings-label">Googleカレンダー ID</div>
+          <div class="settings-desc">予約を自動追加するカレンダーのID</div>
+        </div>
+        <input class="settings-input" type="text" id="s-gcal" placeholder="xxx@group.calendar.google.com" value="${gcalId}" style="width:200px;font-size:.72rem;">
+      </div>
+
+      <div class="settings-item">
+        <div>
+          <div class="settings-label">LINE公式アカウント URL</div>
+          <div class="settings-desc">友達追加ページのURL</div>
+        </div>
+        <input class="settings-input" type="text" id="s-line" placeholder="https://lin.ee/XXXXXXXX" value="${lineUrl}" style="width:200px;font-size:.72rem;">
+      </div>
+
+      <button class="settings-save" onclick="saveSettings()">設定を保存する</button>
+      <p id="settings-msg" style="text-align:center;margin-top:10px;font-size:.85rem;color:var(--green);display:none;">✅ 保存しました</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 データエクスポート</div>
+      <p style="font-size:.85rem;color:var(--mid);margin-bottom:16px;line-height:1.7;">CSV形式でダウンロードできます。年・月を指定するとその期間のみ出力します。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <select id="exp-year" style="padding:8px 12px;border:1.5px solid #e0c8b0;border-radius:8px;font-family:inherit;font-size:.9rem;background:#fffaf5;"></select>
+        <select id="exp-month" style="padding:8px 12px;border:1.5px solid #e0c8b0;border-radius:8px;font-family:inherit;font-size:.9rem;background:#fffaf5;">
+          <option value="">すべての月</option>
+          ${Array.from({length:12},(_,i)=>`<option value="${pad(i+1)}">${i+1}月</option>`).join('')}
+        </select>
+        <button class="btn-add" onclick="exportCSV()">CSVダウンロード</button>
+      </div>
+      <p id="exp-count" style="font-size:.82rem;color:var(--gray);"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔗 Google Apps Script 連携方法</div>
+      <ol style="font-size:.83rem;line-height:2;color:var(--mid);padding-left:18px;">
+        <li>Google スプレッドシートを新規作成する</li>
+        <li>「拡張機能」→「Apps Script」を開く</li>
+        <li><a href="gas_code.js" style="color:var(--orange);">gas_code.js</a> のコードを貼り付けてデプロイ</li>
+        <li>「ウェブアプリとしてデプロイ」→ URLをコピー</li>
+        <li>上の「Google Apps Script URL」欄に貼り付けて保存</li>
+      </ol>
+    </div>`;
+  setTimeout(initExportSelects, 0);
+}
+
+function saveSettings() {
+  const pw = document.getElementById('s-pw').value;
+  if (pw) localStorage.setItem('koo_admin_pw', pw);
+  localStorage.setItem('koo_gas_url', document.getElementById('s-gas').value);
+  localStorage.setItem('koo_gcal_id', document.getElementById('s-gcal').value);
+  localStorage.setItem('koo_line_url', document.getElementById('s-line').value);
+  document.getElementById('settings-msg').style.display='block';
+  setTimeout(()=>{ document.getElementById('settings-msg').style.display='none'; },2000);
+}
+
+function initExportSelects() {
+  const yrSel = document.getElementById('exp-year');
+  if (!yrSel) return;
+  const bs = getBookings();
+  const years = [...new Set(bs.map(b => b.date.slice(0,4)))].sort().reverse();
+  const curY = new Date().getFullYear().toString();
+  yrSel.innerHTML = `<option value="">すべての年</option>` +
+    (years.length ? years : [curY]).map(y => `<option value="${y}"${y===curY?' selected':''}>${y}年</option>`).join('');
+  yrSel.addEventListener('change', updateExpCount);
+  document.getElementById('exp-month').addEventListener('change', updateExpCount);
+  updateExpCount();
+}
+
+function updateExpCount() {
+  const y = document.getElementById('exp-year')?.value || '';
+  const m = document.getElementById('exp-month')?.value || '';
+  const filtered = getBookings().filter(b => {
+    if (y && !b.date.startsWith(y)) return false;
+    if (m && b.date.slice(5,7) !== m) return false;
+    return true;
+  });
+  const el = document.getElementById('exp-count');
+  if (el) el.textContent = `対象件数：${filtered.length}件`;
+}
+
+function exportCSV() {
+  const y = document.getElementById('exp-year')?.value || '';
+  const m = document.getElementById('exp-month')?.value || '';
+  const bs = getBookings().filter(b => {
+    if (y && !b.date.startsWith(y)) return false;
+    if (m && b.date.slice(5,7) !== m) return false;
+    return true;
+  }).sort((a,b) => (a.date+a.startTime).localeCompare(b.date+b.startTime));
+
+  if (bs.length === 0) { alert('該当するデータがありません。'); return; }
+  const header = ['予約ID','日付','開始','終了','コース','金額','お名前','電話','メモ','ステータス','作成日時'];
+  const rows = bs.map(b => [b.id,b.date,b.startTime,b.endTime||'',b.course,b.price,b.name,b.phone,b.note||'',b.status,b.createdAt||'']
+    .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv = '﻿' + [header.join(','),...rows].join('\n');
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const suffix = `${y||'全期間'}${m?m+'月':''}`;
+  a.download = `koo_bookings_${suffix}.csv`;
+  a.click();
+}
+
+// init
+if (sessionStorage.getItem('koo_admin')) showTab('today');
+</script>
+</body>
+</html>

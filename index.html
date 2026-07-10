@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>もみほぐし KOO｜高岡市佐野・五葉ハイツ</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    :root{
+      --orange:#e07030;
+      --orange-lt:#f0a060;
+      --orange-pale:#fff7f0;
+      --cream:#fffaf5;
+      --brown:#6a3010;
+      --brown-mid:#9a5020;
+      --text:#3a2010;
+      --header-bg:#1e0c04;
+    }
+
+    body{
+      font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+      background:var(--cream);
+      color:var(--text);
+    }
+
+    /* ── HEADER ── */
+    header{
+      background:linear-gradient(135deg,#1e0c04 0%,#3a1808 100%);
+      position:relative;
+      overflow:hidden;
+    }
+
+    header::after{
+      content:'';
+      position:absolute;
+      inset:0;
+      background:radial-gradient(ellipse at 80% 50%,rgba(255,160,80,.08) 0%,transparent 65%);
+      pointer-events:none;
+    }
+
+    .header-inner{
+      max-width:960px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:20px 24px;
+    }
+
+    .header-logo img{
+      max-width:420px;
+      width:100%;
+      height:auto;
+      display:block;
+      filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));
+    }
+
+    .header-cta-wrap{
+      flex-shrink:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+    }
+
+    .btn-line{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#06C755;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:.9rem;
+      padding:11px 20px;
+      border-radius:8px;
+      white-space:nowrap;
+      transition:opacity .2s;
+    }
+    .btn-line:hover{opacity:.85;}
+    .btn-line svg{flex-shrink:0;}
+
+    .btn-booking-header{
+      display:block;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:.9rem;
+      padding:11px 20px;
+      border-radius:8px;
+      text-align:center;
+      white-space:nowrap;
+      transition:background .2s;
+    }
+    .btn-booking-header:hover{background:#c85818;}
+
+    .header-tagline{
+      text-align:center;
+      color:rgba(255,255,255,.75);
+      font-size:.85rem;
+      letter-spacing:.25em;
+      padding:0 20px 16px;
+    }
+    .header-tagline span{display:inline-block;margin:0 6px;}
+
+    /* ── NAV ── */
+    nav{
+      background:var(--brown);
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    nav a{
+      color:#fff;
+      text-decoration:none;
+      padding:12px 20px;
+      font-size:.85rem;
+      letter-spacing:.1em;
+      transition:background .2s;
+      border-right:1px solid rgba(255,255,255,.1);
+    }
+    nav a:last-child{border-right:none;}
+    nav a:hover{background:var(--orange);}
+    nav .nav-booking{
+      background:var(--orange);
+      font-weight:700;
+    }
+    nav .nav-booking:hover{background:#c85818;}
+
+    /* ── HERO ── */
+    .hero{
+      background:linear-gradient(180deg,#f5d0a0 0%,var(--orange-pale) 100%);
+      padding:40px 20px 0;
+    }
+    .hero-inner{
+      max-width:960px;
+      margin:0 auto;
+      text-align:center;
+    }
+    .hero-inner h2{
+      font-size:clamp(1.4rem,4vw,2rem);
+      color:var(--brown);
+      font-weight:700;
+      margin-bottom:10px;
+    }
+    .hero-inner p{
+      font-size:.97rem;
+      color:var(--brown-mid);
+      line-height:1.9;
+    }
+
+    /* ── ILLUST SECTION (hero → price の間) ── */
+    .illust-section{
+      background:linear-gradient(180deg,var(--orange-pale) 0%,var(--cream) 100%);
+      padding:28px 20px 40px;
+    }
+    .illust-inner{
+      max-width:960px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:36px;
+      flex-wrap:wrap;
+    }
+    .illust-img{
+      flex-shrink:0;
+      width:260px;
+    }
+    .illust-img img{
+      width:100%;
+      height:auto;
+      display:block;
+      border-radius:16px;
+      box-shadow:0 6px 24px rgba(200,88,24,.15);
+    }
+    .illust-text{
+      flex:1;
+      min-width:200px;
+      text-align:center;
+    }
+    .illust-text p{
+      font-size:1rem;
+      color:var(--brown-mid);
+      line-height:1.9;
+      margin-bottom:20px;
+    }
+    .btn-booking-main{
+      display:inline-block;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:1.05rem;
+      padding:14px 36px;
+      border-radius:40px;
+      letter-spacing:.1em;
+      box-shadow:0 4px 16px rgba(200,88,24,.3);
+      transition:background .2s,transform .15s;
+    }
+    .btn-booking-main:hover{background:#c85818;transform:translateY(-2px);}
+
+    /* ── MAIN ── */
+    main{
+      max-width:960px;
+      margin:0 auto;
+      padding:40px 20px;
+      display:grid;
+      gap:40px;
+    }
+
+    .section-title{
+      text-align:center;
+      font-size:1.4rem;
+      font-weight:700;
+      color:var(--brown);
+      margin-bottom:24px;
+      padding-bottom:10px;
+    }
+    .section-title::after{
+      content:'';
+      display:block;
+      width:52px;
+      height:3px;
+      background:linear-gradient(90deg,var(--orange),var(--orange-lt));
+      margin:8px auto 0;
+      border-radius:2px;
+    }
+
+    /* ── PRICE ── */
+    .price-section{
+      background:#fff;
+      border-radius:18px;
+      padding:36px 24px;
+      box-shadow:0 4px 24px rgba(200,88,24,.1);
+    }
+    .price-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+      gap:12px;
+    }
+    .price-card{
+      background:var(--orange-pale);
+      border:2px solid #f0c090;
+      border-radius:14px;
+      padding:16px 10px;
+      text-align:center;
+      transition:transform .2s,box-shadow .2s;
+      cursor:default;
+    }
+    .price-card:hover{
+      transform:translateY(-4px);
+      box-shadow:0 8px 20px rgba(200,88,24,.18);
+      border-color:var(--orange);
+    }
+    .price-card .min{font-size:1.6rem;font-weight:900;color:var(--orange);}
+    .price-card .min span{font-size:.9rem;font-weight:600;}
+    .price-card .yen{font-size:1.15rem;font-weight:700;color:var(--brown);margin-top:4px;}
+
+    /* ── INFO ── */
+    .info-section{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+    @media(max-width:600px){.info-section{grid-template-columns:1fr;}}
+    .info-card{
+      background:#fff;
+      border-radius:18px;
+      padding:24px;
+      box-shadow:0 4px 24px rgba(200,88,24,.1);
+    }
+    .info-card h3{
+      font-size:1rem;
+      color:var(--orange);
+      margin-bottom:14px;
+      border-bottom:1px solid #f0d8c0;
+      padding-bottom:8px;
+    }
+    .info-card table{width:100%;border-collapse:collapse;}
+    .info-card tr{border-bottom:1px solid #f5e8da;}
+    .info-card tr:last-child{border-bottom:none;}
+    .info-card td{padding:9px 4px;font-size:.92rem;line-height:1.65;vertical-align:top;}
+    .info-card td:first-child{color:var(--brown-mid);font-weight:700;white-space:nowrap;padding-right:10px;width:35%;}
+
+    /* ── ACCESS ── */
+    .access-section{
+      background:#fff;
+      border-radius:18px;
+      padding:36px 24px;
+      box-shadow:0 4px 24px rgba(200,88,24,.1);
+    }
+    .access-note{
+      background:var(--orange-pale);
+      border-left:4px solid var(--orange);
+      border-radius:0 10px 10px 0;
+      padding:14px 18px;
+      margin-bottom:14px;
+      font-size:.93rem;
+      line-height:1.85;
+    }
+    .access-note strong{color:var(--orange);}
+    .parking-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:20px;
+      padding:10px 16px;
+      background:#fff4ea;
+      border-radius:8px;
+      border:1px dashed #f0b070;
+      font-size:.9rem;
+    }
+    .map-wrap{
+      border-radius:12px;
+      overflow:hidden;
+      border:2px solid #f0c090;
+      margin-bottom:20px;
+    }
+    .map-wrap iframe{display:block;width:100%;height:260px;border:none;}
+    .parking-img-wrap{text-align:center;}
+    .parking-img-wrap .clip-label{
+      font-size:.82rem;
+      color:var(--orange);
+      font-weight:700;
+      letter-spacing:.1em;
+      margin-bottom:8px;
+    }
+    .parking-img-wrap img{
+      max-width:100%;
+      height:auto;
+      border-radius:12px;
+      border:2px solid #f0c090;
+      display:block;
+      margin:0 auto;
+    }
+
+    /* ── CONTACT ── */
+    .contact-section{
+      background:linear-gradient(135deg,#1e0c04 0%,#3a1808 100%);
+      border-radius:18px;
+      padding:40px 24px;
+      text-align:center;
+      color:#fff;
+      box-shadow:0 6px 28px rgba(0,0,0,.3);
+    }
+    .contact-section h2{font-size:1.3rem;margin-bottom:6px;}
+    .contact-section .staff{font-size:.95rem;opacity:.8;margin-bottom:24px;}
+    .phone-link{color:#fff;text-decoration:none;}
+    .phone-number{
+      font-size:clamp(2rem,6vw,2.8rem);
+      font-weight:900;
+      letter-spacing:.05em;
+      text-shadow:0 2px 8px rgba(0,0,0,.3);
+    }
+    .contact-hours{margin-top:14px;font-size:.88rem;opacity:.8;line-height:1.8;}
+
+    .contact-btns{
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-top:28px;
+    }
+    .btn-line-lg{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#06C755;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:1rem;
+      padding:14px 28px;
+      border-radius:40px;
+      transition:opacity .2s;
+    }
+    .btn-line-lg:hover{opacity:.85;}
+    .btn-booking-lg{
+      display:inline-block;
+      background:var(--orange);
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:1rem;
+      padding:14px 28px;
+      border-radius:40px;
+      transition:background .2s;
+    }
+    .btn-booking-lg:hover{background:#c85818;}
+
+    /* ── FOOTER ── */
+    footer{
+      background:var(--brown);
+      color:rgba(255,255,255,.7);
+      text-align:center;
+      padding:24px 20px;
+      font-size:.83rem;
+      line-height:1.9;
+    }
+
+    /* ── MOBILE ── */
+    @media(max-width:640px){
+      .header-inner{
+        flex-direction:column;
+        align-items:center;
+        padding:20px 16px 12px;
+      }
+      .header-logo img{max-width:300px;}
+      .header-cta-wrap{flex-direction:row;flex-wrap:wrap;justify-content:center;}
+      .illust-inner{flex-direction:column;gap:20px;}
+      .illust-img{width:160px;}
+      nav a{padding:10px 14px;font-size:.8rem;}
+      .price-grid{grid-template-columns:repeat(2,1fr);}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER: 看板透過.png on dark background → high contrast -->
+<header>
+  <div class="header-inner">
+    <div class="header-logo">
+      <img src="看板透過.png" alt="もみほぐし KOO">
+    </div>
+    <div class="header-cta-wrap">
+      <a href="https://line.me/R/ti/p/@525tvaps?ts=06282352&oat_content=url" class="btn-line" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="#fff"/><path d="M20 6C12.268 6 6 11.477 6 18.2c0 5.985 5.315 10.994 12.478 11.979.486.105 1.147.32 1.313.735.15.376.098.966.048 1.347l-.21 1.264c-.065.376-.3 1.47 1.286.8 1.587-.668 8.565-5.044 11.685-8.633C34.453 23.14 34 20.734 34 18.2 34 11.477 27.732 6 20 6z" fill="#06C755"/></svg>
+        LINE で問い合わせ
+      </a>
+      <a href="booking.html" class="btn-booking-header">今すぐ予約する →</a>
+    </div>
+  </div>
+  <p class="header-tagline">
+    <span>もみほぐし</span>｜<span>足踏み</span>｜<span>足つぼオイル</span>
+  </p>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="#price">料金メニュー</a>
+  <a href="#info">店舗情報</a>
+  <a href="#access">アクセス</a>
+  <a href="#contact">お問い合わせ</a>
+  <a href="booking.html" class="nav-booking">ご予約</a>
+</nav>
+
+<!-- HERO TEXT -->
+<section class="hero">
+  <div class="hero-inner">
+    <h2>日常の疲れを、ほぐしませんか？</h2>
+    <p>
+      高岡市・五葉ハイツにある小さなほぐし処。<br>
+      おひとりおひとりの体に寄り添い、丁寧に施術いたします。
+    </p>
+  </div>
+</section>
+
+<!-- ILLUSTRATION SECTION（ hero と 料金の間） -->
+<section class="illust-section">
+  <div class="illust-inner">
+    <div class="illust-img">
+      <img src="illust.png" alt="施術イラスト">
+    </div>
+    <div class="illust-text">
+      <p>
+        体のコリをほぐして、すっきりリフレッシュ。<br>
+        短い時間でも気持ちよく整います。<br>
+        お気軽にご予約ください。
+      </p>
+      <a href="booking.html" class="btn-booking-main">オンライン予約はこちら</a>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- PRICE -->
+  <section id="price" class="price-section">
+    <h2 class="section-title">料金メニュー</h2>
+    <div class="price-grid">
+      <div class="price-card"><div class="min">15<span>分</span></div><div class="yen">1,000円</div></div>
+      <div class="price-card"><div class="min">30<span>分</span></div><div class="yen">2,000円</div></div>
+      <div class="price-card"><div class="min">45<span>分</span></div><div class="yen">3,000円</div></div>
+      <div class="price-card"><div class="min">60<span>分</span></div><div class="yen">4,000円</div></div>
+      <div class="price-card"><div class="min">75<span>分</span></div><div class="yen">5,000円</div></div>
+      <div class="price-card"><div class="min">90<span>分</span></div><div class="yen">6,000円</div></div>
+      <div class="price-card"><div class="min">105<span>分</span></div><div class="yen">7,000円</div></div>
+      <div class="price-card"><div class="min">120<span>分</span></div><div class="yen">8,000円</div></div>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <div id="info" class="info-section">
+    <div class="info-card">
+      <h3>🕐 営業案内</h3>
+      <table>
+        <tr><td>営業時間</td><td>10:00 〜 18:00<br>（〜19:00の場合あり）</td></tr>
+        <tr><td>定休日</td><td>月曜・金曜</td></tr>
+        <tr><td>担当</td><td>高坂 英吏子</td></tr>
+      </table>
+    </div>
+    <div class="info-card">
+      <h3>📍 所在地</h3>
+      <table>
+        <tr><td>住所</td><td>〒933-0826<br>高岡市佐野1156<br>五葉ハイツ 402号</td></tr>
+        <tr><td>電話</td><td>090-2836-7904</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACCESS -->
+  <section id="access" class="access-section">
+    <h2 class="section-title">アクセス</h2>
+    <div class="access-note">
+      1階テナントに <strong>「タージ・マハール」</strong> が入っています。<br>
+      その店舗の真後ろにまわっていただき、<strong>小さなエレベーター</strong>に乗って <strong>4階 402号</strong> にお越しください。
+    </div>
+    <div class="parking-badge">🚗 駐車場は <strong>3番または4番</strong> にお停めください。</div>
+    <div class="map-wrap">
+      <iframe
+        src="https://maps.google.com/maps?q=富山県高岡市佐野1156&output=embed&z=16"
+        allowfullscreen loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="もみほぐしKOO 地図"></iframe>
+    </div>
+    <div class="parking-img-wrap">
+      <p class="clip-label">▼ 駐車場・建物案内図</p>
+      <img src="駐車場.png" alt="駐車場・建物案内図">
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact-section">
+    <h2>ご予約・お問い合わせ</h2>
+    <p class="staff">担当：高坂 英吏子</p>
+    <a class="phone-link" href="tel:09028367904">
+      <div class="phone-number">📞 090-2836-7904</div>
+    </a>
+    <p class="contact-hours">
+      営業時間 10:00〜18:00（〜19:00の場合あり）<br>
+      定休日：月曜・金曜
+    </p>
+    <div class="contact-btns">
+      <a href="https://line.me/R/ti/p/@525tvaps?ts=06282352&oat_content=url" class="btn-line-lg" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="#fff"/><path d="M20 6C12.268 6 6 11.477 6 18.2c0 5.985 5.315 10.994 12.478 11.979.486.105 1.147.32 1.313.735.15.376.098.966.048 1.347l-.21 1.264c-.065.376-.3 1.47 1.286.8 1.587-.668 8.565-5.044 11.685-8.633C34.453 23.14 34 20.734 34 18.2 34 11.477 27.732 6 20 6z" fill="#06C755"/></svg>
+        LINE で問い合わせ
+      </a>
+      <a href="booking.html" class="btn-booking-lg">オンライン予約</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>もみほぐし KOO</p>
+  <p>〒933-0826 富山県高岡市佐野1156 五葉ハイツ402号　TEL 090-2836-7904</p>
+  <p style="margin-top:8px;font-size:.78rem;opacity:.5;">© もみほぐし KOO All rights reserved.</p>
+</footer>
+
+</body>
+</html>

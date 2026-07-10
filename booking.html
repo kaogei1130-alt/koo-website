@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>オンライン予約｜もみほぐし KOO</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --orange:#e07030;--orange-lt:#f0a060;--orange-pale:#fff7f0;
+      --cream:#fffaf5;--brown:#6a3010;--mid:#9a5020;--text:#3a2010;
+    }
+    body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:var(--cream);color:var(--text);}
+
+    /* header */
+    header{background:linear-gradient(135deg,#1e0c04,#3a1808);padding:14px 20px;display:flex;align-items:center;gap:16px;}
+    header img{height:52px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.4));}
+    header a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.85rem;margin-left:auto;}
+    header a:hover{color:#fff;}
+
+    /* steps */
+    .steps-bar{background:#fff;border-bottom:1px solid #f0d8c0;padding:14px 20px;display:flex;justify-content:center;gap:0;overflow-x:auto;}
+    .step-item{display:flex;align-items:center;white-space:nowrap;}
+    .step-item .num{width:26px;height:26px;border-radius:50%;background:#e0d0c0;color:#fff;font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+    .step-item .label{font-size:.78rem;color:#b09070;margin-left:6px;}
+    .step-item.active .num{background:var(--orange);}
+    .step-item.active .label{color:var(--text);font-weight:700;}
+    .step-item.done .num{background:#4caf50;}
+    .step-item.done .label{color:#4caf50;}
+    .step-arrow{color:#ccc;margin:0 8px;font-size:.8rem;}
+
+    /* container */
+    .booking-wrap{max-width:700px;margin:32px auto;padding:0 16px 60px;}
+    .card{background:#fff;border-radius:18px;padding:28px 24px;box-shadow:0 4px 24px rgba(200,88,24,.1);}
+    .card-title{font-size:1.15rem;font-weight:700;color:var(--brown);margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--orange-pale);}
+
+    /* step panels */
+    .step-panel{display:none;}
+    .step-panel.active{display:block;}
+
+    /* course selection */
+    .course-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+    @media(min-width:480px){.course-grid{grid-template-columns:repeat(4,1fr);}}
+    .course-btn{
+      background:var(--orange-pale);border:2px solid #f0c090;border-radius:14px;
+      padding:16px 8px;text-align:center;cursor:pointer;transition:all .2s;
+    }
+    .course-btn:hover,.course-btn.selected{background:var(--orange);border-color:var(--orange);color:#fff;}
+    .course-btn .min{font-size:1.5rem;font-weight:900;}
+    .course-btn .min span{font-size:.85rem;}
+    .course-btn .yen{font-size:.95rem;font-weight:700;margin-top:3px;}
+    .course-btn.selected .yen,.course-btn:hover .yen{color:rgba(255,255,255,.9);}
+
+    /* calendar */
+    .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    .cal-nav button{background:none;border:1px solid #f0c090;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:.9rem;color:var(--brown);}
+    .cal-nav button:hover{background:var(--orange-pale);}
+    .cal-month{font-size:1.1rem;font-weight:700;color:var(--brown);}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+    .cal-header{font-size:.78rem;font-weight:700;color:var(--mid);padding:6px 0;}
+    .cal-header.sun{color:#e05050;} .cal-header.sat{color:#4070d0;}
+    .cal-day{
+      padding:8px 4px;border-radius:10px;font-size:.88rem;cursor:pointer;transition:all .15s;
+      min-height:40px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    }
+    .cal-day.empty{pointer-events:none;}
+    .cal-day.available{background:var(--orange-pale);color:var(--text);}
+    .cal-day.available:hover{background:var(--orange);color:#fff;}
+    .cal-day.selected{background:var(--orange);color:#fff;font-weight:700;}
+    .cal-day.closed{background:#f5f5f5;color:#ccc;cursor:not-allowed;font-size:.75rem;}
+    .cal-day.past{color:#ccc;cursor:not-allowed;}
+    .cal-day.today-marker{border:2px solid var(--orange);}
+    .cal-day.sun-col{color:#e05050;} .cal-day.sat-col{color:#4070d0;}
+    .cal-day.sun-col.available:hover,.cal-day.sat-col.available:hover{color:#fff;}
+    .cal-legend{display:flex;gap:16px;margin-top:12px;font-size:.78rem;color:#999;flex-wrap:wrap;}
+    .cal-legend span{display:flex;align-items:center;gap:4px;}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+    /* time slots */
+    #selected-date-label{font-size:.95rem;color:var(--mid);margin-bottom:10px;}
+    .slot-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+    .slot-legend span{display:flex;align-items:center;gap:5px;font-size:.78rem;color:#666;}
+    .legend-swatch{width:14px;height:14px;border-radius:4px;flex-shrink:0;}
+    .slots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    @media(max-width:400px){.slots-grid{grid-template-columns:repeat(3,1fr);}}
+    .slot-btn{
+      border-radius:10px;padding:10px 4px;text-align:center;
+      font-size:.88rem;font-weight:700;transition:all .15s;line-height:1.4;
+    }
+    /* 空き */
+    .slot-open{
+      background:#e8f5e9;border:2px solid #81c784;color:#2e7d32;cursor:pointer;
+    }
+    .slot-open:hover{background:#4caf50;border-color:#388e3c;color:#fff;}
+    .slot-open.selected{background:var(--orange);border-color:var(--orange);color:#fff;}
+    /* 予約済 */
+    .slot-taken{
+      background:#f5f5f5;border:2px solid #e0e0e0;color:#bdbdbd;cursor:not-allowed;
+    }
+    .no-slots{text-align:center;padding:24px;color:#999;font-size:.9rem;}
+
+    /* form */
+    .form-group{margin-bottom:18px;}
+    .form-group label{display:block;font-size:.88rem;font-weight:700;color:var(--brown);margin-bottom:6px;}
+    .form-group input,.form-group textarea,.form-group select{
+      width:100%;padding:11px 14px;border:1.5px solid #e0c8b0;border-radius:10px;
+      font-size:.95rem;font-family:inherit;background:#fffaf5;color:var(--text);
+      transition:border-color .2s;
+    }
+    .form-group input:focus,.form-group textarea:focus,.form-group select:focus{
+      outline:none;border-color:var(--orange);background:#fff;
+    }
+    .form-group textarea{height:80px;resize:vertical;}
+    .form-required{color:#e05050;margin-left:3px;}
+
+    /* confirm summary */
+    .confirm-table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+    .confirm-table tr{border-bottom:1px solid #f0d8c0;}
+    .confirm-table td{padding:10px 6px;font-size:.92rem;vertical-align:top;}
+    .confirm-table td:first-child{color:var(--mid);font-weight:700;width:35%;}
+    .confirm-note{font-size:.82rem;color:#999;margin-bottom:20px;line-height:1.7;}
+
+    /* buttons */
+    .btn-primary{
+      display:block;width:100%;padding:15px;background:var(--orange);color:#fff;border:none;
+      border-radius:40px;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.08em;
+      transition:background .2s;font-family:inherit;
+    }
+    .btn-primary:hover{background:#c85818;}
+    .btn-back{
+      display:block;width:100%;padding:12px;background:#f5ece0;color:var(--brown);border:none;
+      border-radius:40px;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:10px;
+      transition:background .2s;font-family:inherit;
+    }
+    .btn-back:hover{background:#e8d8c0;}
+
+    /* complete screen */
+    .complete-screen{text-align:center;padding:20px 0;}
+    .complete-screen .check{font-size:3.5rem;margin-bottom:16px;}
+    .complete-screen h2{font-size:1.3rem;font-weight:700;color:var(--brown);margin-bottom:10px;}
+    .complete-screen p{font-size:.92rem;color:var(--mid);line-height:1.8;}
+    .complete-screen .booking-id{
+      display:inline-block;margin:16px 0;background:var(--orange-pale);
+      border:1.5px solid #f0c090;border-radius:10px;padding:10px 24px;
+      font-size:.9rem;font-weight:700;color:var(--brown);
+    }
+    .add-cal-btn{
+      display:inline-flex;align-items:center;gap:8px;margin-top:20px;
+      background:#4285F4;color:#fff;text-decoration:none;
+      padding:11px 22px;border-radius:8px;font-size:.88rem;font-weight:600;
+    }
+    .btn-line-cmp{
+      display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+      background:#06C755;color:#fff;text-decoration:none;
+      padding:11px 22px;border-radius:8px;font-size:.88rem;font-weight:600;
+    }
+
+    /* LINE banner */
+    .line-alt{
+      margin-top:32px;background:#f0fff4;border:1.5px solid #06C755;
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .line-alt p{font-size:.88rem;color:#2a6040;margin-bottom:12px;line-height:1.7;}
+    .btn-line-alt{
+      display:inline-flex;align-items:center;gap:8px;
+      background:#06C755;color:#fff;text-decoration:none;
+      padding:12px 24px;border-radius:40px;font-weight:700;font-size:.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="看板透過.png" alt="KOO">
+  <a href="index.html">← トップに戻る</a>
+</header>
+
+<!-- STEP BAR -->
+<div class="steps-bar">
+  <div class="step-item active" id="sb1"><div class="num">1</div><div class="label">コース選択</div></div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="sb2"><div class="num">2</div><div class="label">日付選択</div></div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="sb3"><div class="num">3</div><div class="label">時間選択</div></div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="sb4"><div class="num">4</div><div class="label">お客様情報</div></div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="sb5"><div class="num">5</div><div class="label">確認・完了</div></div>
+</div>
+
+<div class="booking-wrap">
+
+  <!-- STEP 1: Course -->
+  <div id="step1" class="step-panel active">
+    <div class="card">
+      <div class="card-title">コースを選択してください</div>
+      <div class="course-grid" id="course-grid"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Date -->
+  <div id="step2" class="step-panel">
+    <div class="card">
+      <div class="card-title">日付を選択してください</div>
+      <div class="cal-nav">
+        <button id="prev-month">◀ 前月</button>
+        <div class="cal-month" id="cal-month-label"></div>
+        <button id="next-month">次月 ▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <span><span class="dot" style="background:var(--orange-pale);border:1px solid #f0c090;"></span>予約可能</span>
+        <span><span class="dot" style="background:#f5f5f5;border:1px solid #ccc;"></span>定休日（月・金）</span>
+        <span><span class="dot" style="background:#ccc;"></span>選択不可</span>
+      </div>
+      <button class="btn-back" onclick="goStep(1)">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Time -->
+  <div id="step3" class="step-panel">
+    <div class="card">
+      <div class="card-title">時間を選択してください</div>
+      <p id="selected-date-label"></p>
+      <div class="slots-grid" id="slots-grid"></div>
+      <button class="btn-back" style="margin-top:20px;" onclick="goStep(2)">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Info -->
+  <div id="step4" class="step-panel">
+    <div class="card">
+      <div class="card-title">お客様情報を入力してください</div>
+      <div class="form-group">
+        <label>お名前<span class="form-required">*</span></label>
+        <input type="text" id="input-name" placeholder="例：高坂 花子" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label>電話番号<span class="form-required">*</span></label>
+        <input type="tel" id="input-phone" placeholder="例：090-1234-5678" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label>メールアドレス（任意）</label>
+        <input type="email" id="input-email" placeholder="例：hanako@example.com" autocomplete="email">
+        <p style="font-size:.78rem;color:#999;margin-top:5px;">📧 入力すると前日にリマインダーメールをお送りします</p>
+      </div>
+      <div class="form-group">
+        <label>ご要望・気になる箇所など（任意）</label>
+        <textarea id="input-note" placeholder="例：肩こりが気になります…"></textarea>
+      </div>
+      <button class="btn-primary" onclick="goStep(5)">内容を確認する →</button>
+      <button class="btn-back" onclick="goStep(3)">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Confirm / Complete -->
+  <div id="step5" class="step-panel">
+    <div class="card" id="confirm-view">
+      <div class="card-title">予約内容の確認</div>
+      <table class="confirm-table" id="confirm-table"></table>
+      <p class="confirm-note">※ 予約後のキャンセル・変更はお電話（090-2836-7904）にてお願いいたします。</p>
+      <button class="btn-primary" id="submit-btn" onclick="submitBooking()">この内容で予約を確定する</button>
+      <button class="btn-back" onclick="goStep(4)">← 戻る</button>
+    </div>
+
+    <div id="complete-view" style="display:none;" class="card">
+      <div class="complete-screen">
+        <div class="check">✅</div>
+        <h2>ご予約が完了しました</h2>
+        <p>担当の高坂よりご連絡する場合がございます。<br>当日はお気をつけてお越しください。</p>
+        <div class="booking-id" id="booking-id-display"></div>
+        <br>
+        <a href="#" id="add-gcal-btn" class="add-cal-btn" target="_blank">
+          📅 Googleカレンダーに追加
+        </a><br>
+        <a href="https://line.me/R/ti/p/@525tvaps?ts=06282352&oat_content=url" class="btn-line-cmp" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="rgba(255,255,255,.3)"/><path d="M20 6C12.268 6 6 11.477 6 18.2c0 5.985 5.315 10.994 12.478 11.979.486.105 1.147.32 1.313.735.15.376.098.966.048 1.347l-.21 1.264c-.065.376-.3 1.47 1.286.8 1.587-.668 8.565-5.044 11.685-8.633C34.453 23.14 34 20.734 34 18.2 34 11.477 27.732 6 20 6z" fill="#fff"/></svg>
+          LINE でも確認できます
+        </a>
+        <br><br>
+        <a href="index.html" style="color:var(--mid);font-size:.88rem;">← トップに戻る</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINE alternative -->
+  <div class="line-alt">
+    <p>オンライン予約が難しい場合は、<strong>LINEまたはお電話</strong>でもご予約いただけます。</p>
+    <a href="https://line.me/R/ti/p/@525tvaps?ts=06282352&oat_content=url" class="btn-line-alt" target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="rgba(255,255,255,.25)"/><path d="M20 6C12.268 6 6 11.477 6 18.2c0 5.985 5.315 10.994 12.478 11.979.486.105 1.147.32 1.313.735.15.376.098.966.048 1.347l-.21 1.264c-.065.376-.3 1.47 1.286.8 1.587-.668 8.565-5.044 11.685-8.633C34.453 23.14 34 20.734 34 18.2 34 11.477 27.732 6 20 6z" fill="#fff"/></svg>
+      LINE で予約・問い合わせ
+    </a>
+    &nbsp;
+    <a href="tel:09028367904" style="display:inline-block;margin-top:10px;color:var(--brown);font-weight:700;font-size:.9rem;">📞 090-2836-7904</a>
+  </div>
+
+</div>
+
+<script>
+// ────── CONFIG ──────
+const SHOP = {
+  openHour: 10,
+  closeHour: 18,
+  closedDays: [1, 5],      // 0=Sun, 1=Mon, 5=Fri, 6=Sat
+  slotInterval: 15,
+  lineUrl: 'https://line.me/R/ti/p/@525tvaps?ts=06282352&oat_content=url',
+  // Google Apps Script Web App URL (replace after deployment)
+  gasUrl: ''
+};
+
+const COURSES = [
+  {min:15,yen:'1,000'},{min:30,yen:'2,000'},{min:45,yen:'3,000'},{min:60,yen:'4,000'},
+  {min:75,yen:'5,000'},{min:90,yen:'6,000'},{min:105,yen:'7,000'},{min:120,yen:'8,000'}
+];
+
+// ────── STATE ──────
+let state = {
+  course: null,
+  date: null,
+  time: null,
+  name: '',
+  phone: '',
+  note: '',
+  currentYear: new Date().getFullYear(),
+  currentMonth: new Date().getMonth()
+};
+
+// ────── STORAGE ──────
+function getBookings() {
+  try { return JSON.parse(localStorage.getItem('koo_bookings') || '[]'); } catch { return []; }
+}
+function saveBooking(b) {
+  const arr = getBookings();
+  arr.push(b);
+  localStorage.setItem('koo_bookings', JSON.stringify(arr));
+}
+
+// ────── UTILS ──────
+function pad(n) { return String(n).padStart(2,'0'); }
+function toMinutes(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+function fromMinutes(m) { return `${pad(Math.floor(m/60))}:${pad(m%60)}`; }
+function formatDate(dateStr) {
+  const d = new Date(dateStr+'T00:00:00');
+  const days = ['日','月','火','水','木','金','土'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${days[d.getDay()]}）`;
+}
+function genId() { return 'KOO-' + Date.now().toString(36).toUpperCase(); }
+
+// ────── AVAILABILITY ──────
+function getAllSlots(dateStr, durationMin) {
+  const d = new Date(dateStr+'T00:00:00');
+  if (SHOP.closedDays.includes(d.getDay())) return [];
+  const bookings = getBookings().filter(b => b.date === dateStr && b.status !== 'cancelled');
+  const slots = [];
+  for (let t = SHOP.openHour*60; t + durationMin <= SHOP.closeHour*60; t += SHOP.slotInterval) {
+    const conflict = bookings.some(b => {
+      const bs = toMinutes(b.startTime), be = bs + b.duration;
+      return t < be && (t + durationMin) > bs;
+    });
+    slots.push({ time: fromMinutes(t), available: !conflict });
+  }
+  return slots;
+}
+
+function hasAnySlot(dateStr, durationMin) {
+  return getAllSlots(dateStr, durationMin).some(s => s.available);
+}
+
+// ────── STEP NAVIGATION ──────
+function goStep(n) {
+  if (n === 5) {
+    if (!document.getElementById('input-name').value.trim()) { alert('お名前を入力してください。'); return; }
+    if (!document.getElementById('input-phone').value.trim()) { alert('電話番号を入力してください。'); return; }
+    state.name = document.getElementById('input-name').value.trim();
+    state.phone = document.getElementById('input-phone').value.trim();
+    state.email = document.getElementById('input-email').value.trim();
+    state.note = document.getElementById('input-note').value.trim();
+    renderConfirm();
+  }
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  updateStepBar(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateStepBar(n) {
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('sb'+i);
+    el.className = 'step-item';
+    if (i < n) el.className += ' done';
+    if (i === n) el.className += ' active';
+  }
+}
+
+// ────── STEP 1: Courses ──────
+function renderCourses() {
+  const grid = document.getElementById('course-grid');
+  grid.innerHTML = COURSES.map(c => `
+    <div class="course-btn" onclick="selectCourse(${c.min})">
+      <div class="min">${c.min}<span>分</span></div>
+      <div class="yen">${c.yen}円</div>
+    </div>`).join('');
+}
+
+function selectCourse(min) {
+  state.course = min;
+  document.querySelectorAll('.course-btn').forEach(b => b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  setTimeout(() => { renderCalendar(); goStep(2); }, 150);
+}
+
+// ────── STEP 2: Calendar ──────
+function renderCalendar() {
+  const y = state.currentYear, m = state.currentMonth;
+  document.getElementById('cal-month-label').textContent = `${y}年${m+1}月`;
+  const grid = document.getElementById('cal-grid');
+  const headers = ['日','月','火','水','木','金','土'];
+  const hClass = ['sun','','','','','','sat'];
+  let html = headers.map((h,i) => `<div class="cal-header ${hClass[i]}">${h}</div>`).join('');
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${y}-${pad(m+1)}-${pad(d)}`;
+    const dObj = new Date(dateStr+'T00:00:00');
+    const dow = dObj.getDay();
+    const colClass = dow===0?'sun-col':dow===6?'sat-col':'';
+    const isToday = dObj.getTime()===today.getTime();
+    const isPast = dObj < today;
+    const isClosed = SHOP.closedDays.includes(dow);
+
+    if (isPast) {
+      html += `<div class="cal-day past ${colClass}">${d}</div>`;
+    } else if (isClosed) {
+      html += `<div class="cal-day closed ${colClass}">${d}<br><span style="font-size:.62rem;">定休</span></div>`;
+    } else {
+      const avail = hasAnySlot(dateStr, state.course);
+      const todayClass = isToday ? 'today-marker' : '';
+      if (avail) {
+        html += `<div class="cal-day available ${colClass} ${todayClass}" onclick="selectDate('${dateStr}')">${d}</div>`;
+      } else {
+        html += `<div class="cal-day closed ${colClass} ${todayClass}">${d}<br><span style="font-size:.62rem;">満席</span></div>`;
+      }
+    }
+  }
+  grid.innerHTML = html;
+}
+
+function selectDate(dateStr) {
+  state.date = dateStr;
+  document.querySelectorAll('.cal-day.selected').forEach(e => e.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  renderSlots();
+  setTimeout(() => goStep(3), 150);
+}
+
+document.getElementById('prev-month').addEventListener('click', () => {
+  const d = new Date(state.currentYear, state.currentMonth - 1);
+  state.currentYear = d.getFullYear(); state.currentMonth = d.getMonth();
+  renderCalendar();
+});
+document.getElementById('next-month').addEventListener('click', () => {
+  const d = new Date(state.currentYear, state.currentMonth + 1);
+  state.currentYear = d.getFullYear(); state.currentMonth = d.getMonth();
+  renderCalendar();
+});
+
+// ────── STEP 3: Time Slots ──────
+function renderSlots() {
+  document.getElementById('selected-date-label').textContent =
+    `${formatDate(state.date)}　${state.course}分コース`;
+  const slots = getAllSlots(state.date, state.course);
+  const grid = document.getElementById('slots-grid');
+  if (slots.length === 0) {
+    grid.innerHTML = '<div class="no-slots" style="grid-column:1/-1">この日の空き枠はありません。<br>別の日を選択してください。</div>';
+    return;
+  }
+  const availCount = slots.filter(s => s.available).length;
+  const legend = `
+    <div class="slot-legend" style="grid-column:1/-1">
+      <span><span class="legend-swatch" style="background:#e8f5e9;border:1.5px solid #81c784;"></span>空き（${availCount}枠）</span>
+      <span><span class="legend-swatch" style="background:#f5f5f5;border:1.5px solid #e0e0e0;"></span>予約済</span>
+    </div>`;
+  grid.innerHTML = legend + slots.map(s => s.available
+    ? `<div class="slot-btn slot-open" onclick="selectSlot('${s.time}',this)">${s.time}<br><small>○ 空き</small></div>`
+    : `<div class="slot-btn slot-taken">${s.time}<br><small>× 予約済</small></div>`
+  ).join('');
+}
+
+function selectSlot(time, el) {
+  state.time = time;
+  document.querySelectorAll('.slot-btn.selected').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  setTimeout(() => goStep(4), 150);
+}
+
+// ────── STEP 5: Confirm ──────
+function renderConfirm() {
+  const endMin = toMinutes(state.time) + state.course;
+  const course = COURSES.find(c => c.min === state.course);
+  document.getElementById('confirm-table').innerHTML = `
+    <tr><td>コース</td><td>${state.course}分（${course.yen}円）</td></tr>
+    <tr><td>日時</td><td>${formatDate(state.date)}<br>${state.time} 〜 ${fromMinutes(endMin)}</td></tr>
+    <tr><td>お名前</td><td>${state.name} 様</td></tr>
+    <tr><td>電話番号</td><td>${state.phone}</td></tr>
+    ${state.email ? `<tr><td>メール</td><td>${state.email}<br><small style="color:#999">前日にリマインダーをお送りします</small></td></tr>` : ''}
+    ${state.note ? `<tr><td>ご要望</td><td>${state.note}</td></tr>` : ''}
+  `;
+}
+
+// ────── SUBMIT ──────
+async function submitBooking() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '送信中…';
+
+  const id = genId();
+  const course = COURSES.find(c => c.min === state.course);
+  const endMin = toMinutes(state.time) + state.course;
+  const booking = {
+    id, date: state.date, startTime: state.time,
+    endTime: fromMinutes(endMin), duration: state.course,
+    course: `${state.course}分`, price: course.yen,
+    name: state.name, phone: state.phone, email: state.email || '', note: state.note,
+    status: 'booked', createdAt: new Date().toISOString()
+  };
+
+  // Save locally
+  saveBooking(booking);
+
+  // If Google Apps Script URL is configured, also submit there
+  if (SHOP.gasUrl) {
+    try {
+      await fetch(SHOP.gasUrl, {
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(booking)
+      });
+    } catch(e) { console.warn('GAS submit failed', e); }
+  }
+
+  // Build Google Calendar add URL
+  const startDt = state.date.replace(/-/g,'') + 'T' + state.time.replace(':','') + '00';
+  const endDt = state.date.replace(/-/g,'') + 'T' + fromMinutes(endMin).replace(':','') + '00';
+  const calUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE`
+    + `&text=${encodeURIComponent('もみほぐしKOO予約')}`
+    + `&dates=${startDt}/${endDt}`
+    + `&details=${encodeURIComponent(`コース:${state.course}分\nご担当:高坂英吏子\nTEL:090-2836-7904`)}`
+    + `&location=${encodeURIComponent('富山県高岡市佐野1156 五葉ハイツ402号')}`;
+
+  document.getElementById('add-gcal-btn').href = calUrl;
+  document.getElementById('booking-id-display').textContent = `予約番号：${id}`;
+
+  document.getElementById('confirm-view').style.display = 'none';
+  document.getElementById('complete-view').style.display = 'block';
+  updateStepBar(5);
+}
+
+// ────── INIT ──────
+renderCourses();
+</script>
+</body>
+</html>
